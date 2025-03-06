@@ -59,3 +59,10 @@ Run the `main.py` script to execute the simulation.
 
 ![Alt text](output_data/example/carbon_stocks_per_pool.png)
 ![Alt text](output_data/example/emisiones_C_mensuales.png)
+
+tags:
+roth carbon
+rothC
+RothC
+Rothamsted Carbon Model 
+soil carbon model
