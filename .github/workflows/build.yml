@@ -1,0 +1,93 @@
+name: Build executables
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: macos-14          # Apple Silicon (arm64)
+            name: mac-arm64
+          - os: macos-15-intel    # Intel (x86_64)
+            name: mac-intel
+          - os: windows-latest
+            name: windows
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt pyinstaller==6.11.1
+
+      - name: Build
+        run: pyinstaller EasyRothC.spec --noconfirm
+
+      # Lance l'exemple avec l'exécutable produit : détecte les modules manquants
+      - name: Self-test (macOS)
+        if: runner.os == 'macOS'
+        run: dist/EasyRothC.app/Contents/MacOS/EasyRothC --selftest
+
+      - name: Self-test (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          # exe fenêtré : Start-Process -Wait pour récupérer le code retour
+          $p = Start-Process -FilePath dist/EasyRothC/EasyRothC.exe -ArgumentList '--selftest' -Wait -PassThru
+          if ($p.ExitCode -ne 0) { throw "Self-test failed (exit code $($p.ExitCode))" }
+
+      - name: Package (macOS)
+        if: runner.os == 'macOS'
+        run: |
+          mkdir -p stage
+          cp -R dist/EasyRothC.app stage/
+          cp packaging/LISEZMOI-Mac.txt stage/
+          # ditto conserve les liens symboliques et attributs du bundle .app
+          ditto -c -k --sequesterRsrc stage EasyRothC-${{ matrix.name }}.zip
+
+      - name: Package (Windows)
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: Compress-Archive -Path dist/EasyRothC -DestinationPath EasyRothC-${{ matrix.name }}.zip
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EasyRothC-${{ matrix.name }}
+          path: EasyRothC-${{ matrix.name }}.zip
+          retention-days: 30
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+          merge-multiple: true
+      - uses: softprops/action-gh-release@v2
+        with:
+          files: artifacts/*.zip
+          body: |
+            - **Mac Apple Silicon** (M1/M2/M3…) : EasyRothC-mac-arm64.zip
+            - **Mac Intel** : EasyRothC-mac-intel.zip
+            - **Windows** : EasyRothC-windows.zip (dézipper puis lancer EasyRothC.exe)
+
+            Mac : l'application n'est pas signée. Au premier lancement, aller dans
+            Réglages Système > Confidentialité et sécurité > « Ouvrir quand même »
+            (détails dans LISEZMOI-Mac.txt).

@@ -47,6 +47,8 @@ rmf_min = float(config_dict['rmf_min'])
 decomp_params = config_dict['decomp_params']
 decomp_ratio = config_dict['decomp_ratio']
 fym_ratio = config_dict['fym_ratio']
+# Mois (1-12) de retour à la capacité au champ ; None pour désactiver. Défaut : 1 (janvier)
+swc_reset_month = config_dict.get('swc_reset_month', 1)
 
 
 if os.path.exists(output_folder):
@@ -92,9 +94,13 @@ model = RothCModel_C(
     rmf_min = rmf_min,
     decomp_params=decomp_params, 
     decomp_ratio=decomp_ratio, 
-    fym_ratio = fym_ratio
-) 
+    fym_ratio = fym_ratio,
+    swc_init = swc,
+    swc_reset_month = swc_reset_month,
+)
 print("Time to Init:", time()-t)
+if model.spin_converged is False:
+    print("ATTENTION : le spin-up n'a pas convergé, les pools initiaux ne sont pas à l'équilibre (voir journal.txt).")
 
 t=time()
 model.run()

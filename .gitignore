@@ -1,3 +1,4 @@
 /build
 /dist
 /trash.py
+__pycache__/

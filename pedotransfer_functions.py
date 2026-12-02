@@ -163,16 +163,18 @@ def calc_Mis(
     bulk_density,
     oc,
     t: float = 1.0,
-    theta_R: float = 0.01   ,
+    theta_R: float = 0.01,
     soil_thickness: float = 23,
 ):
+    """Return (Mb, M, Mc): soil moisture deficits (mm, negative) at -1, -15 and -1000 bar."""
     # From Annex A Pedotransfer functions
     # used to calculate the hydraulic properties
     # At Farina et al 2013
 
-    theta_s = calculate_theta_s(silt, clay, oc, bulk_density, t)
-    alpha = calculate_alpha(silt, clay, oc, bulk_density, t)
-    n = calculate_n(silt, clay, oc, bulk_density, t)
+    # Signature des fonctions : (clay, silt, oc, bd, t) -- ne pas inverser clay et silt
+    theta_s = calculate_theta_s(clay=clay, silt=silt, oc=oc, bd=bulk_density, t=t)
+    alpha = calculate_alpha(clay=clay, silt=silt, oc=oc, bd=bulk_density, t=t)
+    n = calculate_n(clay=clay, silt=silt, oc=oc, bd=bulk_density, t=t)
 
     # Water content at field capacity
     WCfc =     equation_wc(theta_R, theta_s, alpha, n, calc_mbar(-0.05))

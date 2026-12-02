@@ -1,0 +1,23 @@
+Easy RothC pour macOS
+=====================
+
+1. Glissez EasyRothC.app dans le dossier Applications.
+
+2. Premier lancement : l'application n'est pas signée par Apple, macOS la bloque
+   ("Apple n'a pas pu vérifier..." ou "développeur non identifié").
+   - Double-cliquez une première fois sur l'app, puis fermez le message.
+   - Ouvrez Réglages Système > Confidentialité et sécurité, descendez en bas
+     et cliquez sur "Ouvrir quand même" à côté de EasyRothC.
+   - Confirmez. Les lancements suivants se font normalement.
+
+   Alternative (Terminal) :
+       xattr -dr com.apple.quarantine /Applications/EasyRothC.app
+
+3. Vos fichiers : l'application crée le dossier Documents/EasyRothC avec
+     config/config.txt   paramètres (dont les paramètres avancés)
+     input_data/         fichiers Excel d'entrée (un exemple est fourni)
+     output_data/        résultats des simulations
+
+Version Apple Silicon (M1, M2, M3...) : EasyRothC-mac-arm64.zip
+Version Intel : EasyRothC-mac-intel.zip
+(Menu Pomme > À propos de ce Mac > "Puce" = Apple Silicon, "Processeur" = Intel)
